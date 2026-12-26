@@ -75,6 +75,12 @@ x bash -c 'mkdir -p /tmp/power/BAT0 /tmp/power/BAT1; cd /tmp/power; echo 1500 > 
 d=$(x env SYS_POWER=/tmp/power /opt/oldtop/scripts/box/doctor-box.sh)
 has "a worn battery that counts in charge" "warn  the battery holds 30%" "$d"
 has "one that counts in energy" "ok    battery holds 80%" "$d"
+has "a laptop without a charge limit is told so" "info  BAT0 charges to 100%" "$d"
+x bash -c 'echo 100 > /tmp/power/BAT0/charge_control_end_threshold'
+has "a limit that is off" "warn  BAT0 charges to 100%" "$(x env SYS_POWER=/tmp/power /opt/oldtop/scripts/box/doctor-box.sh)"
+x env SYS_POWER=/tmp/power /opt/oldtop/scripts/box/battery.sh on
+has "and on" "ok    BAT0 stops charging at 80%" "$(x env SYS_POWER=/tmp/power /opt/oldtop/scripts/box/doctor-box.sh)"
+is "the limit is set at every start" enabled "$(x systemctl is-enabled oldtop-battery)"
 
 # the wifi card came back, but nothing runs on it. fake card, and commands that only write down what they were asked
 # not in /tmp: nothing may be started from there
