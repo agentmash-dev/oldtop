@@ -85,19 +85,20 @@ if [ "$(lsblk -dnro TYPE "$root" 2>/dev/null)" = lvm ]; then
 fi
 
 step "battery"
-for b in /sys/class/power_supply/BAT*; do
-  [ -w "$b/charge_control_end_threshold" ] || continue
-  put "/etc/systemd/system/oldtop-battery-$(basename "$b").service" 644 <<EOF || true
+# older versions made one service for each battery
+for f in /etc/systemd/system/oldtop-battery-*.service; do
+  [ ! -e "$f" ] || { systemctl disable --quiet "$(basename "$f")" || true; rm -f "$f"; }
+done
+put /etc/systemd/system/oldtop-battery.service 644 <<'EOF' || true
 [Unit]
 Description=oldtop: stop charging at 80%, which is easier on an old battery
 [Service]
 Type=oneshot
-ExecStart=/bin/sh -c '[ ! -w $b/charge_control_start_threshold ] || echo 75 > $b/charge_control_start_threshold; echo 80 > $b/charge_control_end_threshold'
+ExecStart=/opt/oldtop/scripts/box/battery.sh on
 [Install]
 WantedBy=multi-user.target
 EOF
-  systemctl daemon-reload; systemctl enable --quiet --now "oldtop-battery-$(basename "$b").service" || true
-done
+systemctl daemon-reload; systemctl enable --quiet --now oldtop-battery.service || true
 
 step "users"
 # agents get their own login: no sudo, and no way into the person's files

@@ -5,6 +5,7 @@
 | drive picker, with fake internal, removable-looking and system disks | `tests/run.sh` on macos and linux | passes |
 | the setup wizard, from the first page to the sign-in | `tests/wizard.test.sh`, with a pretend usb stick and a pretend laptop | passes. the lid, restart and update buttons also worked on a real hp |
 | setup, doctor, users, ssh, agent restarts, uninstall | `tests/box/run.sh`, a container with systemd | passes |
+| the 80% battery limit, with pretend batteries | `tests/battery.test.sh` | passes |
 | the progress bar, and the guide after login with a pretend tailscale and claude | `tests/screen.test.sh` and `tests/box/run.sh` | passes |
 | the progress bar and the guide on the laptop's own screen, up to the sign-in links | by hand in a vm, from ubuntu's cloud image and not from the usb installer | works. nobody signed in |
 | the keys the wizard tells you to press, and the restart after the install with the stick still in | `tests/vm/run.sh online` in a vm on github | works. the vm's firmware always starts from a stick that is plugged in, so pull it once the progress bar shows up |
@@ -22,4 +23,5 @@
 - the automatic restart after the install on a real laptop
 - restarting from windows into the installer. see `docs/no-usb.md`
 - worn batteries
+- the 80% battery limit on a laptop that supports it
 - signing in to codex, and signing in with a pasted token

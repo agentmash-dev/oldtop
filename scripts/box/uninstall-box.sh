@@ -12,6 +12,7 @@ if [ "${1:-}" = --agent-files ]; then say "it also deletes the agent user with e
 for u in $(systemctl list-units --all --plain --no-legend 'oldtop-*' | awk '{ print $1 }'); do
   systemctl disable --quiet --now "$u" 2>/dev/null || true
 done
+/opt/oldtop/scripts/box/battery.sh off || true
 rm -rf /etc/systemd/system/oldtop-* /etc/systemd/system/*.wants/oldtop-*
 rm -f /etc/systemd/logind.conf.d/90-oldtop.conf /etc/default/grub.d/90-oldtop.cfg /etc/default/grub.d/91-oldtop-screen.cfg /etc/sysctl.d/90-oldtop.conf \
   /etc/systemd/system.conf.d/90-oldtop.conf /etc/profile.d/oldtop-term.sh /etc/issue.d/90-oldtop.issue \

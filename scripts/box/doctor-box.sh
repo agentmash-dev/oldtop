@@ -94,6 +94,14 @@ for b in "${SYS_POWER:-/sys/class/power_supply}"/BAT*; do
     break
   done
 done
+while read -r b now; do
+  case $now in
+    full) note "$b charges to 100%, the limit is not on" "$again" ;;
+    none) printf 'info  %s\n      %s\n' "$b charges to 100%. this laptop doesn't let linux change that" "look for a battery limit in the bios. some laptops have one" ;;
+    long) ok "$b stops charging early, at the laptop's own limit" ;;
+    *) ok "$b stops charging at $now%" ;;
+  esac
+done < <($S/box/battery.sh status)
 if [ -f /var/run/reboot-required ]; then note "updates want a restart" "when the agents are idle: sudo reboot"; fi
 f=$(systemctl list-units --failed --plain --no-legend 2>/dev/null | awk '{ print $1 }' | tr '\n' ' ')
 if [ -n "$f" ]; then note "some services failed: $f" "look with: systemctl status <name>"; fi

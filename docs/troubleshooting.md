@@ -58,6 +58,8 @@ start with `./scripts/doctor.sh`. it names the problem and the fix.
 
 **the laptop's screen goes black.** that is on purpose, to save the display. the laptop keeps running, and any key wakes the screen. to keep it on: `ssh -F out/ssh_config oldtop sudo oldtop screen on`. `off` turns that back.
 
+**the battery charges past 80%.** run doctor. if it says the laptop doesn't let linux change that, look for a battery limit in the bios. a battery that was already above 80% may stay there until it is used.
+
 **it gets hot.** leave the lid open a bit, clean the vents, stand it on its side.
 
 **claude's page says "sign in failed" after you scanned the code.** a link may only work for a short time. sign in from the setup page on your computer instead, where you can paste the code. or press ctrl+c on the laptop and run `sudo oldtop login claude` for a new link.
