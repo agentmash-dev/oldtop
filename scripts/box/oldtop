@@ -120,6 +120,7 @@ case $cmd in
     # the file is for every start from now on, the codes for the screen as it is
     case ${1:-} in
       on)
+        mkdir -p "${f%/*}"
         # shellcheck disable=SC2016
         echo 'GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT consoleblank=0"' > $f
         now='\033[9;0]\033[13]' said="the laptop's screen stays on." ;;
