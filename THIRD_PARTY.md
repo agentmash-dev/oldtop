@@ -5,7 +5,7 @@ parts of `scripts/first-boot.sh` and `scripts/box/agent-loop.sh` are based on th
 - [eso-box](https://github.com/blumalex/eso-box): lid and sleep settings, disk repair at start, restart after a crash or freeze, battery limit, the restart loop
 - [homelab-mini](https://github.com/dallanwagz/homelab-mini): the grub timeout after a power cut, and the idea of a playbook for agents inside the repo
 
-the look of the setup wizard follows [tailscale's web client](https://github.com/tailscale/tailscale/tree/main/client/web): its colors, sizes and controls. its font is [inter](https://github.com/rsms/inter). oldtop is not made or endorsed by tailscale.
+the look of the setup wizard is mash labs' own. its fonts are [geist](https://github.com/vercel/geist-font) and [newsreader](https://github.com/productiontype/Newsreader). the prints in `wizard/art` and `docs/cover.png` are woodcuts by jost amman from the book of trades, 1568. they are in the public domain.
 
 ideas only, no code: [AgentBoot](https://pypi.org/project/agentboot-ai/) (typing the drive id to confirm) and [agentboot by macp.sh](https://github.com/macp-sh/agentboot) (reading the stick back after writing).
 
@@ -63,43 +63,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## tailscale license
+## geist and newsreader license
 
 ```
-BSD 3-Clause License
-
-Copyright (c) 2020 Tailscale Inc & contributors.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
-
-1. Redistributions of source code must retain the above copyright notice, this
-   list of conditions and the following disclaimer.
-
-2. Redistributions in binary form must reproduce the above copyright notice,
-   this list of conditions and the following disclaimer in the documentation
-   and/or other materials provided with the distribution.
-
-3. Neither the name of the copyright holder nor the names of its
-   contributors may be used to endorse or promote products derived from
-   this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
-FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
-OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-```
-
-## inter license
-
-```
-Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
+Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

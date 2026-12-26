@@ -1,4 +1,6 @@
-# oldtop
+<a href="https://mashlabs.si"><img src="docs/cover.png" alt="oldtop: turn your old laptop into a mac mini. a product of mashlabs.si"></a>
+
+# oldtop by [mash labs](https://mashlabs.si)
 
 ## turn your old laptop into a mac mini
 
@@ -8,7 +10,7 @@ for running agents 24/7. $0 in new hardware.
 
 *the wizard, sped up and with a pretend laptop.*
 
-oldtop turns an old laptop into a small linux box that is always on and runs claude code or codex. a setup wizard on your own computer does the work. on the laptop you only start it from a usb stick and confirm the disk.
+oldtop is a product of [mashlabs.si](https://mashlabs.si). it turns an old laptop into a small linux box that is always on and runs claude code or codex. a setup wizard on your own computer does the work. on the laptop you only start it from a usb stick and confirm the disk.
 
 ## start
 
@@ -104,3 +106,12 @@ what was tested so far, and what was not: [docs/testing.md](docs/testing.md)
 - [docs/add-an-agent.md](docs/add-an-agent.md)
 
 mit license. parts come from [other projects](THIRD_PARTY.md). not affiliated with apple, anthropic, openai, canonical or tailscale.
+
+## made by mash labs
+
+oldtop is made by [mash labs](https://mashlabs.si): the next era of agentic infrastructure. we also make:
+
+- [agentmash](https://mashlabs.si/agentmash), a coordination layer for coding agents
+- [mash os](https://mashlabs.si/mash-os), the purely agentic os
+
+<a href="https://mashlabs.si"><img src="wizard/mark.svg" width="44" alt="mash labs"></a>

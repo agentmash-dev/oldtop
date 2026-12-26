@@ -222,7 +222,10 @@ if [ "$(conf_get $conf SSH_KEY)" = none ]; then hint='log in, and a short guide 
 else hint='nothing to do here. go on with the setup page on your other computer.
 if that page does not find this laptop, type the address above there.'; fi
 put /etc/issue.d/90-oldtop.issue 644 <<EOF || true
-oldtop box: \\n
+
+$(brand_art)
+
+this laptop: \\n
 address on this network: \\4
 
 $hint

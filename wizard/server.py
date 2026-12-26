@@ -686,6 +686,11 @@ def view():
         return {**state, "logins": {a: l.view() for a, l in logins.items()}, "have_passwords": bool(secret)}
 
 
+# the only files the page may load, besides itself
+LOOK = {"/geist.woff2": "font/woff2", "/newsreader.woff2": "font/woff2", "/mark.svg": "image/svg+xml",
+        **{f"/art/{step}.webp": "image/webp" for step in ("choose", "stick", "laptop", "setup", "signin")}}
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     key = ""
 
@@ -699,7 +704,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             ("Content-Type", kind), ("Content-Length", str(len(data))), ("Cache-Control", "no-store"),
             ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"),
             ("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
-                                        "connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"),
+                                        "connect-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"),
         ):
             self.send_header(name, value)
         self.end_headers()
@@ -714,8 +719,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/":
             return self.reply(200, (HERE / "page.html").read_bytes(), "text/html; charset=utf-8")
-        if self.path == "/inter.woff2":
-            return self.reply(200, (HERE / "inter.woff2").read_bytes(), "font/woff2")
+        if self.path in LOOK:
+            return self.reply(200, (HERE / self.path[1:]).read_bytes(), LOOK[self.path])
         if not self.allowed():
             return self.reply(403, {"error": "open the wizard with the link from your terminal"})
         if self.path == "/state":

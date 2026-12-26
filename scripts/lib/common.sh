@@ -10,6 +10,20 @@ warn() { printf 'warning: %s\n' "$*" >&2; }
 die()  { printf 'error: %s\n' "$*" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
+# who makes this. no backslashes in it, because the laptop's login screen would read them as codes
+brand_art() {
+  cat <<'EOF'
+                       __      __         __
+.--------.---.-.-----.|  |--. |  |.---.-.|  |--.-----.
+|        |  _  |__ --||     | |  ||  _  ||  _  |__ --|
+|__|__|__|___._|_____||__|__| |__||___._||_____|_____|
+
+oldtop, a product of mashlabs.si
+EOF
+}
+# only for people. a program that reads the output doesn't get it
+brand() { if [ -t 1 ]; then echo; brand_art | sed 's/^/  /'; echo; fi; }
+
 on_box() { [ -d /opt/oldtop ] && [ -f /etc/oldtop/box.conf ]; }
 
 # read one KEY=value from a file. the file is never sourced, so it can't run code.

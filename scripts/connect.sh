@@ -9,6 +9,7 @@ for f in common progress wifi config remote; do
   . "$here/lib/$f.sh"
 done
 load_config
+brand
 given=${1:-}
 if [ -n "$given" ]; then [[ $given =~ ^[A-Za-z0-9.:_-]+$ ]] && [[ $given != -* ]] || die "that does not look like an address"; fi
 old=''; [ -f "$SSH_CONFIG" ] && old=$(cat "$SSH_CONFIG")

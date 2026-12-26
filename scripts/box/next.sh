@@ -15,7 +15,7 @@ ts_done()   { [ -f $state/tailscale-skipped ] || [ -n "$(tailscale ip -4 2>/dev/
 signed_in() { runuser -l agent -c "$S/box/agent.sh $1 signed-in" >/dev/null 2>&1; }
 by_token()  { runuser -l agent -c "$S/box/agent.sh $1 by-token" >/dev/null 2>&1; }
 skipped=' '
-page() { printf '\033[2J\033[H\n  %s\n\n' "$1"; shift; for l in "$@"; do say "  $l"; done; echo; }
+page() { printf '\033[2J\033[H'; brand; printf '  %s\n\n' "$1"; shift; for l in "$@"; do say "  $l"; done; echo; }
 
 # enter goes on. nobody has to know what to type.
 choose() { # what enter does, what s does. returns 1 for s

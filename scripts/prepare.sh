@@ -19,6 +19,7 @@ if [ -n "$missing" ]; then
   exit 1
 fi
 
+brand
 umask 077
 mkdir -p "$OLDTOP_OUT/ssh"
 load_config

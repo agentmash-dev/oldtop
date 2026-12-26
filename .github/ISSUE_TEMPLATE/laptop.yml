@@ -5,7 +5,7 @@ labels: [laptop]
 body:
   - type: markdown
     attributes:
-      value: please leave out passwords, wifi names, addresses and serial numbers.
+      value: "thanks for trying oldtop, a product of [mashlabs.si](https://mashlabs.si). please leave out passwords, wifi names, addresses and serial numbers."
   - type: input
     id: model
     attributes: {label: brand and model, placeholder: hp elitebook 840 g3}

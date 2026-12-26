@@ -22,6 +22,7 @@ iso=$OLDTOP_OUT/$UBUNTU_ISO
 [ -f "$iso" ] || die "ubuntu is not downloaded yet. run scripts/prepare.sh first"
 [ -f "$SSH_KEY.pub" ] || die "no ssh key yet. run scripts/prepare.sh first"
 
+brand
 say "this makes an install stick for \"$BOX_NAME\"."
 say
 say "the stick will hold your wifi password in plain text, and a scrambled copy of the laptop password."

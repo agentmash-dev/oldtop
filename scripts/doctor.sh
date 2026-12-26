@@ -7,4 +7,5 @@ here=$(cd "$(dirname "$0")" && pwd)
 if on_box; then exec sudo /usr/local/bin/oldtop doctor "$@"; fi
 # shellcheck source=/dev/null
 . "$here/lib/remote.sh"
+brand
 box_run sudo oldtop doctor

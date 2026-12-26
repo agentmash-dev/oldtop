@@ -52,12 +52,17 @@ trap 'restore; exit 130' INT TERM
 
 spin='|/-+' n=0 last=0 since=$SECONDS
 line() { printf '  %s\033[K\n' "$*"; }
+# a low screen has no room for it
+rows=$(stty size 2>/dev/null | cut -d' ' -f1); art=''
+if [ "${rows:-0}" -ge 30 ]; then art=$(brand_art | sed 's/^/  /'); fi
 draw() {
   local i c
   look
   if [ "$phase" != "$last" ]; then last=$phase; since=$SECONDS; fi
   printf '\033[H\033[K\n'
+  if [ -n "$art" ]; then while IFS= read -r c; do printf '%s\033[K\n' "$c"; done <<<"$art"; line; line; fi
   if [ $finished = yes ]; then line "your box is set up"; else line "your laptop is setting itself up"; fi
+  if [ -z "$art" ]; then line "oldtop, a product of mashlabs.si"; fi
   line
   if [ $finished = yes ]; then line "$(bar 100)"; else line "$(bar $(( (phase - 1) * 100 / total )))"; fi
   line

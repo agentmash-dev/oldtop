@@ -2,38 +2,45 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>oldtop setup</title>
+<title>oldtop by mash labs</title>
+<link rel="icon" href="/mark.svg">
 <style>
-/* colors, sizes and controls follow tailscale's web client (bsd-3-clause, see THIRD_PARTY.md) */
-@font-face { font-family: Inter; src: url(/inter.woff2) format("woff2"); font-weight: 100 900 }
-:root { color-scheme: light dark;
-  --app: light-dark(rgb(247 245 244), rgb(31 30 30)); --card: light-dark(#fff, rgb(35 34 34)); --sunk: light-dark(rgb(250 249 248), rgb(46 45 45));
-  --ink: light-dark(rgb(35 34 34), rgb(247 245 244)); --soft: light-dark(rgb(112 110 109), rgb(175 172 171));
-  --line: light-dark(rgb(238 235 234), rgb(68 67 66)); --edge: light-dark(rgb(218 214 213), rgb(90 88 87)); --off: light-dark(rgb(175 172 171), rgb(112 110 109));
-  --blue: rgb(75 112 204); --blue-over: rgb(63 93 179); --tint: light-dark(rgb(240 245 255), rgb(37 45 72)); --tint-ink: light-dark(rgb(50 73 148), rgb(173 199 252));
-  --green: light-dark(rgb(30 166 114), rgb(51 194 127)); --green-tint: light-dark(rgb(239 255 237), rgb(20 52 42)); --green-ink: light-dark(rgb(13 75 59), rgb(133 217 150));
-  --red: rgb(208 72 65); --red-over: rgb(178 45 48); --red-tint: light-dark(rgb(255 246 244), rgb(66 30 28)); --red-ink: light-dark(rgb(148 8 33), rgb(255 177 171)) }
+/* the look of mash labs, see mashlabs.si: paper, ink and a serif for the headings */
+@font-face { font-family: Geist; src: url(/geist.woff2) format("woff2"); font-weight: 100 900 }
+@font-face { font-family: Newsreader; src: url(/newsreader.woff2) format("woff2"); font-weight: 200 800 }
+:root { color-scheme: light;
+  --app: #f4efe4; --card: #fbf8f1; --sunk: #ebe4d6;
+  --ink: #1c1814; --soft: #6b6152; --on-dark: #f4efe4; --on-dark-soft: #a3988a;
+  --line: rgb(28 24 20 / .12); --edge: #cfc5b3; --off: #a3988a;
+  --main: #1c1814; --main-over: #423a31; --tint: #dfd6c4; --tint-ink: #1c1814; --busy: #c98a2b;
+  --green: #3f9c5a; --green-tint: #e0ead7; --green-ink: #1f5231;
+  --red: #a63d2f; --red-over: #8a2f23; --red-tint: #f6e0d8; --red-ink: #7a2217;
+  --serif: Newsreader, "Iowan Old Style", Georgia, serif }
 * { box-sizing: border-box }
 [hidden] { display: none !important }
-body { margin: 0; background: var(--app); color: var(--ink); font: 16px/1.4 Inter, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif; letter-spacing: -.015em; -webkit-font-smoothing: antialiased }
-header { background: var(--card); border-bottom: 1px solid var(--line) }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--app); color: var(--ink); font: 16px/1.45 Geist, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif; letter-spacing: -.015em; -webkit-font-smoothing: antialiased }
+::selection { background: var(--ink); color: var(--app) }
+header { border-bottom: 1px solid var(--line) }
 header > div { max-width: 640px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px }
-.logo { font-weight: 600; font-size: 17px; display: flex; gap: 9px; align-items: center } .logo svg { width: 22px; height: 22px }
-main { max-width: 640px; margin: 0 auto; padding: 24px 20px 80px }
-h1 { font-size: 22px; font-weight: 500; line-height: 1.4; margin: 28px 0 4px }
-h2 { font-size: 18px; font-weight: 500; line-height: 1.35; margin: 0 }
+.logo { font-weight: 500; font-size: 16px; display: flex; gap: 10px; align-items: center; color: inherit; text-decoration: none } .logo img { width: 26px; height: 26px }
+.logo b { font-weight: 500 } .logo i { font-style: normal; color: var(--off) }
+main { width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 20px 80px; flex: 1 }
+h1 { font: 400 40px/1.04 var(--serif); letter-spacing: -.025em; text-wrap: balance; margin: 0 0 10px }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 28px; margin: 30px 0 22px } .top p:last-child { margin: 0 }
+.top img { width: 116px; flex: none; mix-blend-mode: multiply; box-shadow: 0 10px 26px rgb(28 24 20 / .16) }
+h2 { font: 400 23px/1.18 var(--serif); letter-spacing: -.015em; margin: 0 }
 p { margin: 0 0 12px } section > :last-child, section > :last-child > p:last-child { margin-bottom: 0 }
 .soft { color: var(--soft); font-size: 14px }
 .bad { color: var(--red-ink); background: var(--red-tint); border-radius: 6px; padding: 10px 12px; font-size: 14px; white-space: pre-wrap; margin: 10px 0 } .bad:empty { display: none }
 ol.steps { display: flex; list-style: none; margin: 0; padding: 0; gap: 8px; font-size: 13px; color: var(--soft) }
 ol.steps li { flex: 1; display: flex; flex-direction: column; gap: 7px } ol.steps li::before { content: ""; height: 4px; border-radius: 2px; background: var(--edge) }
-ol.steps li.done::before { background: var(--green) } ol.steps li.now::before { background: var(--blue) } ol.steps li.now { color: var(--ink); font-weight: 500 }
-section { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 24px; margin: 16px 0; box-shadow: 0 4px 12px 0 rgb(0 0 0 / .03) }
+ol.steps li.done::before { background: var(--green) } ol.steps li.now::before { background: var(--main) } ol.steps li.now { color: var(--ink); font-weight: 500 }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; margin: 16px 0 }
 .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px }
 .pill { font-size: 13px; font-weight: 500; padding: 2px 9px; border-radius: 99px; display: inline-flex; align-items: center; gap: 6px; background: var(--sunk); color: var(--soft); white-space: nowrap }
 .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--off) }
 .pill.on { background: var(--green-tint); color: var(--green-ink) } .pill.on::before { background: var(--green) }
-.pill.busy { background: var(--tint); color: var(--tint-ink) } .pill.busy::before { background: var(--blue) }
+.pill.busy { background: var(--tint); color: var(--tint-ink) } .pill.busy::before { background: var(--busy) }
 label { display: block; margin: 0 0 14px } label > span { display: block; font-size: 14px; font-weight: 500; margin-bottom: 5px }
 input:not([type=checkbox], [type=radio]), select { width: 100%; height: 38px; font: inherit; letter-spacing: inherit; color: inherit; background: var(--card); border: 1px solid var(--edge); border-radius: 6px; padding: 0 12px; transition: border-color .12s }
 input:hover, select:hover { border-color: var(--off) }
@@ -41,16 +48,16 @@ input:hover, select:hover { border-color: var(--off) }
 .head + .check, section > .check:first-child { border-top: 0; padding-top: 0 } .check > div { flex: 1 }
 .check input[type=checkbox] { order: 2; margin-left: auto; appearance: none; flex: none; width: 40px; height: 20px; border-radius: 99px; background: var(--edge); cursor: pointer; transition: background-color .2s }
 .check input[type=checkbox]::after { content: ""; display: block; width: 14px; height: 14px; margin: 3px; border-radius: 50%; background: #fff; transition: transform .2s }
-.check input:checked { background-color: var(--blue) } .check input:checked::after { transform: translateX(20px) }
-.check input[type=radio] { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); flex: none }
-button, a.button { font: inherit; letter-spacing: inherit; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; min-height: 38px; text-decoration: none; cursor: pointer; border-radius: 6px; padding: 7px 16px; border: 1px solid var(--blue); background: var(--blue); color: #fff; box-shadow: 0 1px 1px rgb(0 0 0 / .04); transition: background-color .12s, border-color .12s }
-button:hover, a.button:hover { background: var(--blue-over); border-color: var(--blue-over) }
-button.quiet { background: var(--sunk); color: var(--ink); border-color: var(--edge) } button.quiet:hover { background: var(--line) }
+.check input:checked { background-color: var(--main) } .check input:checked::after { transform: translateX(20px) }
+.check input[type=radio] { width: 18px; height: 18px; margin: 0; accent-color: var(--main); flex: none }
+button, a.button { font: inherit; letter-spacing: inherit; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; min-height: 38px; text-decoration: none; cursor: pointer; border-radius: 99px; padding: 7px 20px; border: 1px solid var(--main); background: var(--main); color: var(--app); transition: background-color .12s, border-color .12s }
+button:hover, a.button:hover { background: var(--main-over); border-color: var(--main-over) }
+button.quiet { background: var(--sunk); color: var(--ink); border-color: var(--edge) } button.quiet:hover { background: var(--tint); border-color: var(--off) }
 button.danger { background: var(--red); border-color: var(--red) } button.danger:hover { background: var(--red-over); border-color: var(--red-over) }
 button.wide { width: 100% } button:disabled { opacity: .55; cursor: default }
-:focus-visible { outline: 3px solid rgb(97 122 255 / .5); outline-offset: 1px }
-.bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 10px 0 12px }
-.bar i { display: block; height: 100%; border-radius: 4px; background: var(--blue); transition: width .4s }
+:focus-visible { outline: 3px solid rgb(201 138 43 / .55); outline-offset: 1px }
+.bar { height: 8px; border-radius: 4px; background: var(--tint); overflow: hidden; margin: 10px 0 12px }
+.bar i { display: block; height: 100%; border-radius: 4px; background: var(--main); transition: width .4s }
 .bar.wait i { width: 30%; animation: slide 1.4s infinite ease-in-out alternate } @keyframes slide { to { margin-left: 70% } }
 @media (prefers-reduced-motion: reduce) { .bar.wait i { animation: none; width: 100%; opacity: .4 } * { transition: none !important } }
 .trial + .trial { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 18px } .trial p { margin-top: 4px }
@@ -62,16 +69,24 @@ kbd { font-size: 14px; background: var(--sunk); border: 1px solid var(--edge); b
 .code { font-size: 24px; font-weight: 600; user-select: all; margin: 0 0 14px; padding: 12px; text-align: center; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px }
 pre { white-space: pre-wrap; font-size: 13px; line-height: 1.5; margin: 0 0 14px; padding: 12px; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; overflow-wrap: anywhere } li pre { margin: 10px 0 0; white-space: pre; overflow-x: auto }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start } summary { cursor: pointer; margin: 6px 0 12px } details:not([open]) summary { margin-bottom: 0 }
-@media (max-width: 440px) { ol.steps li:not(.now) { font-size: 0 } section { padding: 18px } }
+footer { background: var(--ink); color: var(--on-dark); padding: 44px 20px 30px } footer > div { max-width: 600px; margin: 0 auto }
+footer a { color: inherit; text-decoration: none } footer a:hover { text-decoration: underline; text-underline-offset: 3px }
+footer .big { display: block; font: 400 clamp(76px, 21vw, 148px)/.9 var(--serif); letter-spacing: -.045em; margin: 0 0 26px -.04em } footer .big:hover { text-decoration: none }
+footer p { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--on-dark-soft); border-top: 1px solid rgb(244 239 228 / .16); margin: 0; padding-top: 16px } footer p a { color: var(--on-dark) }
+@media (max-width: 440px) { h1 { font-size: 32px } .top img { width: 84px } ol.steps li:not(.now) { font-size: 0 } section { padding: 18px } }
 </style>
 <header><div>
-  <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19.5h20"/></svg>oldtop</span>
+  <a class="logo" href="https://mashlabs.si" target="_blank" rel="noopener noreferrer"><img src="/mark.svg" alt=""><span><b>mash labs</b> <i>/</i> oldtop</span></a>
   <span id="pill"></span>
 </div></header>
 <main>
   <ol class="steps" id="steps"></ol>
   <div id="view" aria-live="polite"></div>
 </main>
+<footer><div>
+  <a class="big" href="https://mashlabs.si" target="_blank" rel="noopener noreferrer">mash labs</a>
+  <p><span>oldtop is a product of <a href="https://mashlabs.si" target="_blank" rel="noopener noreferrer">mashlabs.si</a></span><span>the next era of agentic infrastructure</span></p>
+</div></footer>
 <script>
 const key = location.hash.slice(1), $ = s => document.querySelector(s)
 const PHASES = ["answers", "stick", "laptop", "setup", "signin"], NAMES = ["choose", "usb stick", "laptop", "setup", "sign in"]
@@ -188,15 +203,14 @@ const views = {
         start.defaults = answers
       }, "wide"))
     syncAgents()
-    return [el("h1", {}, "turn your old laptop into a mac mini"),
-      el("p.soft", {}, "you do almost everything here. on the laptop you only start it from a usb stick and pick the disk, and this page shows every key you press. what you type stays on this computer, the stick and the laptop."), form]
+    return [intro("choose", "turn your old laptop into a mac mini", "you do almost everything here. on the laptop you only start it from a usb stick and pick the disk, and this page shows every key you press. what you type stays on this computer, the stick and the laptop."), form]
   },
 
   stick() {
     const { prep, flash } = state, busy = flash.status === "running"
     const typed = typeName()
     const drive = drives.find(d => d.id === picked)
-    return [el("h1", {}, "make the usb stick"), el("p.soft", {}, "you need a usb stick of 4 GB or more. everything on it gets erased."),
+    return [intro("stick", "make the usb stick", "you need a usb stick of 4 GB or more. everything on it gets erased."),
       el("section", {}, head("ubuntu", prep.status === "done" ? pill("ready", "on") : prep.status === "failed" ? "" : pill("working", "busy")), prep.status === "done" ? el("p.soft", {}, "downloaded and checked")
         : prep.status === "failed" ? [el("p.bad", {}, prep.error), button("try again", () => call("prepare", {}))] : bar(prep.label, prep.percent)),
       busy ? el("section", {}, head("writing the stick"), bar(flash.label, flash.percent), el("p.soft", {}, "don't pull the stick."))
@@ -216,7 +230,7 @@ const views = {
     const address = field("address", "address on the laptop's screen", { placeholder: "192.168.1.20" })
     const [first, next] = (k || "").split(", then ")
     const keys = k ? kbds(first) : ["the boot menu key, often ", kbds("f12, f9 or esc")]
-    return [el("h1", {}, "now the laptop"), el("p", {}, "the stick is ready. do this on the laptop, with this page next to you. you press something on four screens, and the laptop does the rest."),
+    return [intro("laptop", "now the laptop", "the stick is ready. do this on the laptop, with this page next to you. you press something on four screens, and the laptop does the rest."),
       todo("1. start it from the stick", [
         "plug the charger and the usb stick into the laptop. turn it off completely.",
         ["turn it on and right away tap ", keys, " again and again, about twice a second", next ? [", until a menu shows up. then press ", kbds(next)] : "", "."],
@@ -245,7 +259,7 @@ const views = {
   },
 
   setup() {
-    return [el("h1", {}, "the laptop sets itself up"), el("p", {}, "nothing to do for you. it takes about 5 to 15 minutes."),
+    return [intro("setup", "the laptop sets itself up", "nothing to do for you. it takes about 5 to 15 minutes."),
       el("section", {}, bar(state.box.step || "starting", state.box.percent), el("p.bad", {}, state.box.error))]
   },
 
@@ -253,8 +267,8 @@ const views = {
     const t = state.tailscale, agents = state.answers.AGENTS.split(" "), logins = state.logins, up = state.update
     const all = agents.every(a => logins[a]?.status === "done")
     const pw = field("update-pw", "the laptop's password, the one you made up", { type: "password" })
-    return [el("h1", {}, all ? "your laptop is always on now" : "last part: sign in"),
-      el("p", {}, all ? "keep it on its charger." : "you sign in here, in this browser. the laptop gets the login directly."),
+    return [intro("signin", all ? "your laptop is always on now" : "last part: sign in",
+        all ? "keep it on its charger." : "you sign in here, in this browser. the laptop gets the login directly."),
       ["needed", "running"].includes(up.status) ? el("section", {}, head("update the laptop", pill(up.status === "running" ? "working" : "ready", "busy")),
         up.status === "running" ? bar(up.label, null) : [el("p.soft", {}, "this computer has a newer oldtop than the laptop. nothing gets reinstalled, and your sign-ins stay."), el("p.bad", {}, up.error), pw,
           button("update", () => call("update", { password: pw.querySelector("input").value }))]) : "",
@@ -277,6 +291,8 @@ const views = {
   },
 }
 
+const prints = {} // kept, so they don't blink when the page is drawn again
+const intro = (art, title, text) => el("div.top", {}, el("div", {}, el("h1", {}, title), el("p.soft", {}, text)), prints[art] ??= el("img", { src: `/art/${art}.webp`, alt: "" }))
 function trial(id, name, text) {
   const s = state[id]
   return el("div.trial", {}, el("div.between", {}, el("b", {}, name), s.status === "done" ? pill("works", "on") : s.status === "failed" ? pill("not yet") : ""),

@@ -7,6 +7,7 @@ for f in common progress disks; do
   . "$here/lib/$f.sh"
 done
 require_human
+brand
 line=$(pick_disk 1000000 "the start of the drive, with everything oldtop put there, will be overwritten.") || exit 1
 say "erasing. this takes a few minutes."
 wipe_disk "$line" || die "erasing failed"

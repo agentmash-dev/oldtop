@@ -1,5 +1,7 @@
 # oldtop playbook
 
+oldtop is a product of mash labs, https://mashlabs.si.
+
 you are a coding agent on a person's mac or linux computer. you help them turn an old laptop into an always-on linux box that runs coding agents. follow the steps in order. do one step, run its check, then go on.
 
 ## rules

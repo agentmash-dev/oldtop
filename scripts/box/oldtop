@@ -6,6 +6,7 @@ S=/opt/oldtop/scripts
 # shellcheck source=/dev/null
 . $S/lib/common.sh
 usage() {
+  brand
   cat <<'EOF'
 sudo oldtop next              the guide: shows what is still missing and helps with it
 sudo oldtop doctor            check everything

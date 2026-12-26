@@ -11,6 +11,7 @@ if on_box; then die "run this on the computer you set the box up from"; fi
 pw=''
 if [ "${1:-}" = --password-stdin ]; then IFS= read -r pw || true; else require_human; fi
 [ -f "$SSH_CONFIG" ] || die "no connection to the box yet. run scripts/connect.sh first"
+brand
 find_box_again
 say "copying oldtop to the laptop"
 # into the person's own folder, where no agent can change it. the box makes up the name

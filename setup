@@ -21,4 +21,5 @@ if [ -z "${OLDTOP_NO_UPDATE:-}" ] && have git && [ -e "$here/.git" ] && [ -z "$(
     OLDTOP_NO_UPDATE=1 exec "$here/setup"
   fi
 fi
+brand
 exec python3 "$here/wizard/server.py"
