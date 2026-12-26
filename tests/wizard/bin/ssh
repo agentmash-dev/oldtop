@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""a pretend laptop. what it does depends on the files in $FAKE."""
+import os, sys
+fake = os.environ["FAKE"]
+path = lambda n: os.path.join(fake, n)
+has = lambda n: os.path.exists(path(n))
+def put(n, text=""):
+    with open(path(n), "a") as f: f.write(text)
+args = sys.argv[1:]
+# the wifi keeps the two computers apart
+if has("tailnet") and "HostName 100.64.0.9\n" not in open(args[args.index("-F") + 1]).read():
+    sys.exit(255)
+while args[0].startswith("-"):
+    args = args[2 if args[0] in ("-F", "-o") else 1:]
+host, command = args[0], " ".join(args[1:])
+if not has("up"):
+    sys.exit(255)
+if "by-token" in command:
+    seed = path("seed/private/logins/" + command.split("agent.sh ")[1].split()[0])
+    if has("signed-in"):
+        sys.exit(0)
+    if not os.path.exists(seed) or has("token-refused"):
+        sys.exit(1)
+    print("token")
+elif "screen.sh --line" in command:
+    print(open(path("up")).read().strip())
+elif "claude login" in command:
+    print("Opening browser to sign in…")
+    print("\x1b]8;;https://claude.ai/oauth/x?a=1\x07https://claude.ai/oauth/x?a=1\x1b]8;;\x07")
+    code = input("Paste code here if prompted > ")
+    if code != "good#code":
+        sys.exit(print("Couldn't log in: That code wasn't accepted.") or 1)
+    put("signed-in")
+elif "codex login" in command:
+    print("Open https://auth.openai.com/codex/device \nand enter this code\n\n   ABCD-12345\n")
+    input()
+elif "mktemp" in command:
+    open(path("copied"), "wb").write(sys.stdin.buffer.read())
+    print("/home/sam/.oldtop-update.abc123")
+elif "sudo -S" in command:
+    if sys.stdin.readline() != "laptop-pw-1\n":
+        sys.exit(print("Sorry, try again.\nsudo: no password was provided") or 1)
+    print("@updating\n== wifi\n@updated")
+    put("updated")
+elif "sha256sum" in command:
+    if has("updated"):
+        os.chdir(os.environ["ROOT"] + "/scripts")
+        os.system("find . -type f -exec /usr/bin/openssl dgst -r -sha256 {} + | sed 's/ [*]/  /'")
+    else:
+        print("0000  ./doctor.sh")
+elif "tailscale ip" in command:
+    print("100.64.0.9" if has("in-tailscale") else "")
+elif "lid" in command:
+    if has("no-lid"): sys.exit(1)
+    put("asked-lid", "x")
+    print("state:      " + ("closed" if os.path.getsize(path("asked-lid")) > 3 else "open"))
+elif "boot_id" in command:
+    print("boot-2" if has("rebooted") else "boot-1")
+elif "oldtop reboot" in command:
+    put("rebooted")
+elif "oldtop lockdown" in command:
+    print("ssh now only works through tailscale.")
+elif "capture-pane" in command:
+    keys = open(path("yes")).read() if has("yes") else ""
+    menu = lambda no, yes: f"Folder: /home/agent/work\n\nTrust this folder?\n\n{no} No, cancel\n{yes} Yes, I trust this folder\n\nenter to confirm · esc to cancel"
+    first = {"": menu(">", " "), "Down;": menu(" ", ">")} if has("new-claude") else {"": "Trust /home/agent/work? [y/N]"}
+    trusted = "Down;Enter;" if has("new-claude") else "y Enter;"
+    print(first.get(keys) or {trusted: "Enable Remote Control? (y/n)", trusted + "y Enter;": "Connected\nhttps://claude.ai/code?environment=e1"}.get(keys, "Cancelled"))
+elif "send-keys" in command:
+    put("yes", command.split("-t claude ")[1] + ";")
+elif "oldtop tailscale --skip" in command:
+    print("ok, without tailscale.")
+elif "oldtop tailscale" in command:
+    print("To authenticate, visit:\n\n\thttps://login.tailscale.com/a/abc\n\nconnected. address: 100.64.0.9", flush=True)
+elif "doctor" in command:
+    print("ok   everything\n\n0 failed, 0 warnings")
+elif "restart" in command:
+    put("restarted", command + "\n")

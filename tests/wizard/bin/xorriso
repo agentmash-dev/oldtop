@@ -1,0 +1,13 @@
+#!/bin/bash
+# makes a small file, and keeps what would go on the stick
+out=''
+while [ $# -gt 0 ]; do
+  case $1 in
+    -o|-outdev) out=$2 ;;
+    -extract) printf 'linux  /casper/vmlinuz  ---\n' > "$3" ;;
+  esac
+  last=$1; shift
+done
+[ -n "$out" ] || exit 0
+if [ -d "$last" ]; then cp -R "$last/." "$FAKE/seed"; fi
+head -c 3500000 /dev/urandom > "$out"

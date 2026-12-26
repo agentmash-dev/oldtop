@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# the setup wizard. opens a page in your browser that walks you through everything.
+# the page comes from this computer and can only be opened on this computer.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+# shellcheck source=scripts/lib/common.sh
+. "$here/scripts/lib/common.sh"
+case $(uname -s) in Darwin|Linux) ;; *) die "run this on macos or linux. on windows, see docs/no-usb.md" ;; esac
+have python3 || die "need python3. on a mac: xcode-select --install"
+require_human
+# open already? then show that one, and don't change files under it
+if python3 "$here/wizard/server.py" --is-open; then exit 0; fi
+# get the newest version, if this folder came from git and nothing in it was changed. without internet it goes on as it is
+if [ -z "${OLDTOP_NO_UPDATE:-}" ] && have git && [ -e "$here/.git" ] && [ -z "$(git -C "$here" status --porcelain 2>/dev/null || echo unknown)" ]; then
+  before=$(git -C "$here" rev-parse HEAD)
+  say "looking for a newer oldtop"
+  if GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=10" \
+      git -C "$here" -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=10 pull -q --ff-only >/dev/null 2>&1 &&
+    [ "$(git -C "$here" rev-parse HEAD)" != "$before" ]; then
+    say "got it"
+    OLDTOP_NO_UPDATE=1 exec "$here/setup"
+  fi
+fi
+exec python3 "$here/wizard/server.py"

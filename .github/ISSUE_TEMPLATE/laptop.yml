@@ -1,0 +1,35 @@
+name: my laptop
+description: tell us how oldtop went on your laptop, good or bad
+title: "laptop: "
+labels: [laptop]
+body:
+  - type: markdown
+    attributes:
+      value: please leave out passwords, wifi names, addresses and serial numbers.
+  - type: input
+    id: model
+    attributes: {label: brand and model, placeholder: hp elitebook 840 g3}
+    validations: {required: true}
+  - type: input
+    id: hardware
+    attributes: {label: "processor, memory, wifi card", description: "on the box: lscpu, free -h, lspci | grep -i net"}
+  - type: input
+    id: keys
+    attributes: {label: which key opened the boot menu}
+    validations: {required: true}
+  - type: checkboxes
+    id: worked
+    attributes:
+      label: what really worked
+      description: only tick what you saw yourself
+      options:
+        - label: the installer found the wifi by itself
+        - label: the install finished
+        - label: it stays on with the lid closed
+        - label: doctor shows 0 failed
+        - label: everything came back after a restart
+        - label: the agent answered from my phone
+        - label: it reconnected after the wifi was off
+  - type: textarea
+    id: notes
+    attributes: {label: "what went wrong, bios settings you changed, anything else"}

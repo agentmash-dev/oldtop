@@ -1,0 +1,43 @@
+name: ci
+on:
+  push: {branches: [main]}
+  pull_request:
+concurrency: {group: "ci-${{ github.ref }}", cancel-in-progress: true}
+permissions: {contents: read}
+jobs:
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck -x setup setup.command scripts/*.sh wizard/*.sh scripts/lib/*.sh scripts/box/*.sh scripts/box/oldtop scripts/box/agents/*.sh tests/*.sh tests/*/*.sh
+  quick:
+    strategy: {matrix: {os: [ubuntu-latest, macos-latest]}}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: if [ "$RUNNER_OS" = macOS ]; then brew install -q xorriso; else sudo apt-get install -qy xorriso; fi
+      - run: /bin/bash tests/run.sh
+  box:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/box/run.sh
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      # the bash and the powershell side must write the same installer file
+      - shell: bash
+        run: |
+          . scripts/lib/common.sh; . scripts/lib/image.sh
+          KEYBOARD=us TIMEZONE=Europe/Berlin BOX_NAME=box BOX_USER=sam
+          write_user_data user-data.txt '$6$a$b' 'ssh-ed25519 AAAA "x" \y'
+          echo "OLDTOP_USER_DATA=$(cygpath -w "$PWD/user-data.txt")" >> "$GITHUB_ENV"
+          ssh_dir=$(mktemp -d); SSH_KEY=$ssh_dir/key; echo 'ssh-ed25519 AAAA test' > "$SSH_KEY.pub"
+          WIFI_SSID=net WIFI_HIDDEN=no AGENTS=claude; make_seed_dir "$PWD/seed" '$6$a$b' password1
+          echo "OLDTOP_SEED=$(cygpath -w "$PWD/seed")" >> "$GITHUB_ENV"
+      # 5.1, the one every windows has
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File tests/windows/lib.test.ps1
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File windows/check.ps1; exit 0
+      # changes the disk and the boot settings of the runner, then takes it back
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File tests/windows/start.test.ps1

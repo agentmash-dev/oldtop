@@ -1,0 +1,2 @@
+#!/bin/bash
+echo "$(sed -n 's/^UBUNTU_SHA256=//p' "$ROOT/scripts/lib/release.sh")  $1"

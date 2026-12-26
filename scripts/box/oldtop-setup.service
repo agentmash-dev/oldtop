@@ -1,0 +1,15 @@
+[Unit]
+Description=oldtop: set this machine up, and again after every start until it worked
+After=network.target
+ConditionPathExists=!/var/lib/oldtop/setup-done
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/opt/oldtop/scripts/first-boot.sh
+Restart=on-failure
+RestartSec=60
+TimeoutStartSec=45min
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,6 @@
+# everything personal lives here: answers, ssh key path, the built image
+/out/
+*.iso
+*.img
+.DS_Store
+/tests/vm/work/

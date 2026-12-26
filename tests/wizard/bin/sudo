@@ -1,0 +1,7 @@
+#!/bin/bash
+# writes to a file where the real one would write to the drive
+while [[ ${1:-} == -* ]]; do [ "$1" != -v ] || echo asked >> "$FAKE/sudo"; shift; done
+[ $# -gt 0 ] || exit 0
+args=(); for a in "$@"; do args+=("${a/\/dev\/sdz/$FAKE/stick}"); done
+[ "$1" != blockdev ] || exit 0
+exec "${args[@]}"

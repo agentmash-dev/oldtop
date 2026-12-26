@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+# the one command on the box. the person's login may run it with sudo and no password,
+# so every argument is checked here.
+set -euo pipefail
+S=/opt/oldtop/scripts
+# shellcheck source=/dev/null
+. $S/lib/common.sh
+usage() {
+  cat <<'EOF'
+sudo oldtop next              the guide: shows what is still missing and helps with it
+sudo oldtop doctor            check everything
+sudo oldtop setup             run the setup again. safe at any time
+sudo oldtop add-wifi          save another wifi network
+sudo oldtop list-wifi         show saved networks, without passwords
+sudo oldtop tailscale         connect this box to your tailscale account
+sudo oldtop tailscale --skip  go without tailscale. doctor then stops asking for it
+sudo oldtop lockdown [--undo] allow ssh through tailscale only
+sudo oldtop login <agent>     sign an agent in
+sudo oldtop login <agent> --token   the same with a token that you paste
+sudo oldtop attach <agent>    look at an agent. leave with ctrl+b, then d
+sudo oldtop pair <agent>      get a pairing code for the phone, if the agent has one
+sudo oldtop restart <agent>
+sudo oldtop reboot            restart the laptop
+sudo oldtop screen on         keep the laptop's screen on. off: it goes black after a minute again
+sudo oldtop add-agent <agent> claude, codex, or your own file in scripts/box/agents
+sudo oldtop uninstall
+EOF
+}
+cmd=${1:-help}; [ $# -gt 0 ] && shift
+case $cmd in help|-h|--help) usage; exit 0 ;; esac
+[ "$(id -u)" = 0 ] || die "run it with sudo: sudo oldtop $cmd"
+# shellcheck source=/dev/null
+[ -r /opt/oldtop/term.sh ] && . /opt/oldtop/term.sh
+
+agent_name() {
+  [[ ${1:-} =~ ^[a-z][a-z0-9]*$ ]] && [ -f "$S/box/agents/$1.sh" ] || die "which agent? there is: $(cd $S/box/agents && echo *.sh | sed 's/\.sh//g')"
+  printf '%s' "$1"
+}
+run_setup() {
+  if [ ! -t 0 ] || [ ! -t 1 ]; then exec $S/first-boot.sh; fi
+  if ! flock -n /run/oldtop-setup.lock true; then exec $S/box/screen.sh; fi
+  local log=/var/log/oldtop-setup.log pid
+  rm -f $log; ( umask 077; exec $S/first-boot.sh >$log 2>&1 ) & pid=$!
+  $S/box/screen.sh --pid $pid || true
+  wait $pid || { tail -n 5 $log; die "setup did not finish. everything it said is in $log"; }
+}
+as_agent() { runuser -l agent -w TERM -c "$1"; }
+
+case $cmd in
+  doctor)    exec $S/box/doctor-box.sh ;;
+  next)      exec $S/box/next.sh ;;
+  setup)     run_setup ;;
+  add-wifi)  exec $S/box/add-wifi-box.sh ;;
+  uninstall) exec $S/box/uninstall-box.sh "$@" ;;
+  list-wifi) for f in /etc/oldtop/wifi/*.net; do [ -f "$f" ] && head -n 1 "$f"; done; exit 0 ;;
+  tailscale)
+    skip=/var/lib/oldtop/tailscale-skipped
+    case ${1:-} in
+      '') ;;
+      --skip)
+        if tailscale ip -4 >/dev/null 2>&1; then die "tailscale is connected. to leave it: sudo tailscale logout"; fi
+        [ ! -f /var/lib/oldtop/tailscale-only ] || die "ssh only works through tailscale now. first run: sudo oldtop lockdown --undo"
+        touch $skip
+        say "ok, without tailscale. the address can change, so reserve one in your router if you can."
+        exit 0 ;;
+      *) usage; exit 2 ;;
+    esac
+    have tailscale || die "tailscale is not installed yet. run: sudo oldtop doctor"
+    say "open this link on your phone or computer, or scan the code if there is one. then sign in."
+    up=(--hostname="$(hostname)" --timeout=15m)
+    # at the laptop's own screen a phone can scan it
+    if [ -t 1 ]; then
+      if [ "${TERM:-}" != linux ]; then up+=(--qr)
+      # the laptop's own screen can only draw full blocks, and that code needs many lines
+      elif [ "$(stty size 2>/dev/null | cut -d' ' -f1)" -ge 48 ] 2>/dev/null; then up+=(--qr --qr-format=large); fi
+    fi
+    # without an ssh key, tailscale checks who comes in: only the owner of the account
+    if [ "$(conf_get /etc/oldtop/box.conf SSH_KEY)" = none ]; then up+=(--ssh); fi
+    tailscale up "${up[@]}"
+    rm -f $skip
+    say "connected. address: $(tailscale ip -4)"
+    say "now turn off key expiry for this box at https://login.tailscale.com/admin/machines"
+    say "or it drops off the network when the key runs out." ;;
+  lockdown)
+    if [ "${1:-}" = --undo ]; then
+      rm -f /var/lib/oldtop/tailscale-only; $S/first-boot.sh; exit
+    fi
+    ip4=$(tailscale ip -4 2>/dev/null) || die "tailscale is not connected"
+    # don't lock anyone out: this only works while someone is connected through tailscale.
+    # if nobody has a key, nobody can use the home network's way in, so closing it is fine. that case needs
+    # its own check, because tailscale's ssh does not show up as a connection here.
+    if [ "$(conf_get /etc/oldtop/box.conf SSH_KEY)" != none ] || grep -qs '[^[:space:]]' /home/*/.ssh/authorized_keys; then
+      ss -Htn state established "( sport = :22 )" | awk '{ print $3 }' | grep -qF "$ip4:" \
+        || die "connect over tailscale first, then run this again from there"
+    fi
+    touch /var/lib/oldtop/tailscale-only
+    for n in $(ufw status numbered | grep -E 'oldtop-(lan|mdns)' | sed -E 's/^\[ *([0-9]+)\].*/\1/' | sort -rn); do
+      ufw --force delete "$n" >/dev/null
+    done
+    say "ssh now only works through tailscale." ;;
+  login)
+    a=$(agent_name "${1:-}")
+    case ${2:-} in
+      '') as_agent "$S/box/with-code.sh '$S/box/agent.sh $a login'" ;;
+      --token)
+        if [ -t 0 ]; then t=$(ask_token "paste the token for $a: "); else IFS= read -r t || true; fi
+        token_check "$a" "$t" || exit 1
+        as_agent "$S/box/agent.sh $a token" <<<"$t" || die "$a is not signed in" ;;
+      *) usage; exit 2 ;;
+    esac
+    systemctl restart "oldtop-agent@$a.service"
+    say "signed in."; as_agent "$S/box/agent.sh $a help" ;;
+  attach)  a=$(agent_name "${1:-}"); as_agent "tmux -L oldtop-$a attach -t $a" ;;
+  pair)    a=$(agent_name "${1:-}"); as_agent "$S/box/agent.sh $a pair" ;;
+  restart) a=$(agent_name "${1:-}"); systemctl restart "oldtop-agent@$a.service" ;;
+  reboot)  systemctl reboot ;;
+  screen)
+    f=/etc/default/grub.d/91-oldtop-screen.cfg
+    # the file is for every start from now on, the codes for the screen as it is
+    case ${1:-} in
+      on)
+        # shellcheck disable=SC2016
+        echo 'GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT consoleblank=0"' > $f
+        now='\033[9;0]\033[13]' said="the laptop's screen stays on." ;;
+      off) rm -f $f; now='\033[9;1]' said="the laptop's screen goes black after a minute." ;;
+      *) usage; exit 2 ;;
+    esac
+    if [ -w /dev/tty1 ]; then printf '%b' "$now" > /dev/tty1 || true; fi
+    if have update-grub; then update-grub 2>/dev/null || die "it holds until the next restart only, because update-grub failed"; fi
+    say "$said" ;;
+  add-agent)
+    a=$(agent_name "${1:-}")
+    list=$(conf_get /etc/oldtop/box.conf AGENTS)
+    case " $list " in *" $a "*) ;; *) sed -i "s/^AGENTS=.*/AGENTS=$list $a/" /etc/oldtop/box.conf ;; esac
+    run_setup ;;
+  *) usage; exit 2 ;;
+esac

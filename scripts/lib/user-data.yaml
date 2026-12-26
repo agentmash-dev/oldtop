@@ -1,0 +1,37 @@
+#cloud-config
+autoinstall:
+  version: 1
+  # the person picks the disk on the laptop. nothing is erased before that.
+  interactive-sections: [storage]
+  locale: en_US.UTF-8
+  keyboard: {layout: @KEYBOARD@}
+  timezone: @TIMEZONE@
+  refresh-installer: {update: false}
+  # brings up wifi before the installer looks for a package mirror
+  early-commands:
+    # copied to memory, so nothing keeps the disk busy that is about to be erased
+    - install -d -m 700 /run/oldtop /run/oldtop-seed
+    - mount -o ro /dev/disk/by-label/CIDATA /run/oldtop-seed
+    - cp -R /run/oldtop-seed/oldtop /run/oldtop-seed/private /run/oldtop/
+    - umount /run/oldtop-seed
+    - bash /run/oldtop/oldtop/scripts/box/installer-early.sh || true
+  network:
+    version: 2
+    ethernets:
+      cable: {match: {name: "e*"}, dhcp4: true, optional: true}
+  apt:
+    # no internet is fine: install from the usb and fetch the rest later
+    fallback: offline-install
+  identity:
+    hostname: @BOX_NAME@
+    username: @BOX_USER@
+    password: @PASSWORD_HASH@
+  ssh:
+    install-server: true
+    allow-pw: false
+    authorized-keys: @SSH_KEYS@
+  packages: [wpasupplicant]
+  updates: security
+  late-commands:
+    - bash /run/oldtop/oldtop/scripts/box/installer-late.sh
+  shutdown: reboot

@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>oldtop setup</title>
+<style>
+/* colors, sizes and controls follow tailscale's web client (bsd-3-clause, see THIRD_PARTY.md) */
+@font-face { font-family: Inter; src: url(/inter.woff2) format("woff2"); font-weight: 100 900 }
+:root { color-scheme: light dark;
+  --app: light-dark(rgb(247 245 244), rgb(31 30 30)); --card: light-dark(#fff, rgb(35 34 34)); --sunk: light-dark(rgb(250 249 248), rgb(46 45 45));
+  --ink: light-dark(rgb(35 34 34), rgb(247 245 244)); --soft: light-dark(rgb(112 110 109), rgb(175 172 171));
+  --line: light-dark(rgb(238 235 234), rgb(68 67 66)); --edge: light-dark(rgb(218 214 213), rgb(90 88 87)); --off: light-dark(rgb(175 172 171), rgb(112 110 109));
+  --blue: rgb(75 112 204); --blue-over: rgb(63 93 179); --tint: light-dark(rgb(240 245 255), rgb(37 45 72)); --tint-ink: light-dark(rgb(50 73 148), rgb(173 199 252));
+  --green: light-dark(rgb(30 166 114), rgb(51 194 127)); --green-tint: light-dark(rgb(239 255 237), rgb(20 52 42)); --green-ink: light-dark(rgb(13 75 59), rgb(133 217 150));
+  --red: rgb(208 72 65); --red-over: rgb(178 45 48); --red-tint: light-dark(rgb(255 246 244), rgb(66 30 28)); --red-ink: light-dark(rgb(148 8 33), rgb(255 177 171)) }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--app); color: var(--ink); font: 16px/1.4 Inter, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif; letter-spacing: -.015em; -webkit-font-smoothing: antialiased }
+header { background: var(--card); border-bottom: 1px solid var(--line) }
+header > div { max-width: 640px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px }
+.logo { font-weight: 600; font-size: 17px; display: flex; gap: 9px; align-items: center } .logo svg { width: 22px; height: 22px }
+main { max-width: 640px; margin: 0 auto; padding: 24px 20px 80px }
+h1 { font-size: 22px; font-weight: 500; line-height: 1.4; margin: 28px 0 4px }
+h2 { font-size: 18px; font-weight: 500; line-height: 1.35; margin: 0 }
+p { margin: 0 0 12px } section > :last-child, section > :last-child > p:last-child { margin-bottom: 0 }
+.soft { color: var(--soft); font-size: 14px }
+.bad { color: var(--red-ink); background: var(--red-tint); border-radius: 6px; padding: 10px 12px; font-size: 14px; white-space: pre-wrap; margin: 10px 0 } .bad:empty { display: none }
+ol.steps { display: flex; list-style: none; margin: 0; padding: 0; gap: 8px; font-size: 13px; color: var(--soft) }
+ol.steps li { flex: 1; display: flex; flex-direction: column; gap: 7px } ol.steps li::before { content: ""; height: 4px; border-radius: 2px; background: var(--edge) }
+ol.steps li.done::before { background: var(--green) } ol.steps li.now::before { background: var(--blue) } ol.steps li.now { color: var(--ink); font-weight: 500 }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 24px; margin: 16px 0; box-shadow: 0 4px 12px 0 rgb(0 0 0 / .03) }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px }
+.pill { font-size: 13px; font-weight: 500; padding: 2px 9px; border-radius: 99px; display: inline-flex; align-items: center; gap: 6px; background: var(--sunk); color: var(--soft); white-space: nowrap }
+.pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--off) }
+.pill.on { background: var(--green-tint); color: var(--green-ink) } .pill.on::before { background: var(--green) }
+.pill.busy { background: var(--tint); color: var(--tint-ink) } .pill.busy::before { background: var(--blue) }
+label { display: block; margin: 0 0 14px } label > span { display: block; font-size: 14px; font-weight: 500; margin-bottom: 5px }
+input:not([type=checkbox], [type=radio]), select { width: 100%; height: 38px; font: inherit; letter-spacing: inherit; color: inherit; background: var(--card); border: 1px solid var(--edge); border-radius: 6px; padding: 0 12px; transition: border-color .12s }
+input:hover, select:hover { border-color: var(--off) }
+.check { display: flex; gap: 12px; align-items: center; padding: 12px 0; margin: 0; border-top: 1px solid var(--line); cursor: pointer }
+.head + .check, section > .check:first-child { border-top: 0; padding-top: 0 } .check > div { flex: 1 }
+.check input[type=checkbox] { order: 2; margin-left: auto; appearance: none; flex: none; width: 40px; height: 20px; border-radius: 99px; background: var(--edge); cursor: pointer; transition: background-color .2s }
+.check input[type=checkbox]::after { content: ""; display: block; width: 14px; height: 14px; margin: 3px; border-radius: 50%; background: #fff; transition: transform .2s }
+.check input:checked { background-color: var(--blue) } .check input:checked::after { transform: translateX(20px) }
+.check input[type=radio] { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); flex: none }
+button, a.button { font: inherit; letter-spacing: inherit; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; min-height: 38px; text-decoration: none; cursor: pointer; border-radius: 6px; padding: 7px 16px; border: 1px solid var(--blue); background: var(--blue); color: #fff; box-shadow: 0 1px 1px rgb(0 0 0 / .04); transition: background-color .12s, border-color .12s }
+button:hover, a.button:hover { background: var(--blue-over); border-color: var(--blue-over) }
+button.quiet { background: var(--sunk); color: var(--ink); border-color: var(--edge) } button.quiet:hover { background: var(--line) }
+button.danger { background: var(--red); border-color: var(--red) } button.danger:hover { background: var(--red-over); border-color: var(--red-over) }
+button.wide { width: 100% } button:disabled { opacity: .55; cursor: default }
+:focus-visible { outline: 3px solid rgb(97 122 255 / .5); outline-offset: 1px }
+.bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 10px 0 12px }
+.bar i { display: block; height: 100%; border-radius: 4px; background: var(--blue); transition: width .4s }
+.bar.wait i { width: 30%; animation: slide 1.4s infinite ease-in-out alternate } @keyframes slide { to { margin-left: 70% } }
+@media (prefers-reduced-motion: reduce) { .bar.wait i { animation: none; width: 100%; opacity: .4 } * { transition: none !important } }
+.trial + .trial { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 18px } .trial p { margin-top: 4px }
+.between { display: flex; justify-content: space-between; gap: 12px; font-size: 14px } .between b { font-weight: 500; font-variant-numeric: tabular-nums }
+ol.todo { list-style: none; counter-reset: n; padding: 0; margin: 0 } ol.todo li { counter-increment: n; position: relative; padding: 0 0 16px 38px } ol.todo li:last-child { padding-bottom: 0 }
+ol.todo li::before { content: counter(n); position: absolute; left: 0; top: -1px; width: 24px; height: 24px; border-radius: 50%; background: var(--tint); color: var(--tint-ink); font-size: 13px; font-weight: 600; display: grid; place-items: center }
+kbd, .code, pre { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; letter-spacing: 0 }
+kbd { font-size: 14px; background: var(--sunk); border: 1px solid var(--edge); border-radius: 5px; padding: 1px 7px }
+.code { font-size: 24px; font-weight: 600; user-select: all; margin: 0 0 14px; padding: 12px; text-align: center; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px }
+pre { white-space: pre-wrap; font-size: 13px; line-height: 1.5; margin: 0 0 14px; padding: 12px; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; overflow-wrap: anywhere } li pre { margin: 10px 0 0; white-space: pre; overflow-x: auto }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start } summary { cursor: pointer; margin: 6px 0 12px } details:not([open]) summary { margin-bottom: 0 }
+@media (max-width: 440px) { ol.steps li:not(.now) { font-size: 0 } section { padding: 18px } }
+</style>
+<header><div>
+  <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19.5h20"/></svg>oldtop</span>
+  <span id="pill"></span>
+</div></header>
+<main>
+  <ol class="steps" id="steps"></ol>
+  <div id="view" aria-live="polite"></div>
+</main>
+<script>
+const key = location.hash.slice(1), $ = s => document.querySelector(s)
+const PHASES = ["answers", "stick", "laptop", "setup", "signin"], NAMES = ["choose", "usb stick", "laptop", "setup", "sign in"]
+const AGENTS = { claude: ["claude code", "needs a paid claude plan"], codex: ["codex", "needs a chatgpt plan"] }
+let start, state, shown = "", drives = [], picked = ""
+
+async function call(path, body) {
+  const r = await fetch("/" + path, { method: body ? "POST" : "GET", headers: { "X-Oldtop": key }, body: body && JSON.stringify(body) })
+  const j = await r.json()
+  if (!r.ok) throw Error(j.error)
+  return j
+}
+// builds elements. text always goes in as text, never as html
+function el(tag, props = {}, ...kids) {
+  const [name, ...cls] = tag.split("."), e = document.createElement(name)
+  e.className = cls.join(" ")
+  for (const [k, v] of Object.entries(props)) k in e ? e[k] = v : e.setAttribute(k, v)
+  e.append(...kids.flat(9).filter(k => k !== null && k !== undefined && k !== false && k !== ""))
+  return e
+}
+const bar = (label, percent) => el("div", {}, el("div.between", {}, el("span", {}, label), percent === null ? "" : el("b", {}, percent + "%")),
+  el("div" + (percent === null ? ".bar.wait" : ".bar"), { role: "progressbar", ariaLabel: label, ariaValueNow: percent }, el("i", { style: percent === null ? "" : `width:${percent}%` })))
+const field = (name, label, props = {}) => el("label", {}, el("span", {}, label), el("input", { name, autocomplete: "off", spellcheck: false, ...props }))
+const link = (url, text) => el("a.button", { href: url, target: "_blank", rel: "noopener noreferrer" }, text)
+const pill = (text, kind = "") => el("span.pill" + (kind && "." + kind), {}, text)
+const head = (title, ...side) => el("div.head", {}, el("h2", {}, title), ...side)
+function button(text, work, look = "") {
+  const err = el("p.bad", { role: "alert" })
+  const b = el("button" + (look && "." + look), { type: "button", onclick: async () => {
+    b.disabled = true; err.textContent = ""
+    try { await work(); await tick() } catch (e) { err.textContent = e.message } finally { b.disabled = false }
+  } }, text)
+  return el("div", {}, b, err)
+}
+
+const key_ = text => el("kbd", {}, text)
+// "esc, then f9" becomes keys with the words between them
+const kbds = text => text.split(/(, or | or |, )/).map((t, i) => i % 2 ? t : /^(f\d+|esc|enter|option)$/.test(t) ? key_(t) : t)
+const nothing = el("b", {}, "press nothing.")
+const todo = (title, items) => el("section", {}, head(title), el("ol.todo", {}, items.map(i => el("li", {}, [i].flat(9).map(n => n instanceof Node ? n.cloneNode(true) : n)))))
+const help = (title, text) => el("details", {}, el("summary.soft", {}, title), el("p.soft", {}, text))
+const screen = text => el("pre", { ariaLabel: "what the laptop shows" }, text)
+// tests/vm presses exactly these keys in a real install
+const DISK = [
+  ["the laptop asks where to install. it shows one disk with its name and size:", screen(`Guided storage configuration
+
+(X)  Use an entire disk
+
+     [ Samsung SSD    local disk   476.940G  v ]
+
+     [X]  Set up this disk as an LVM group
+          [ ]  Encrypt the LVM group with LUKS
+
+( )  Custom storage layout
+
+                 [ Done ]
+                 [ Back ]`)],
+  ["is that the laptop's own disk, and not the usb stick? then go to the next step. if not, press ", key_("tab"), " once and ", key_("enter"), " to open the list. go to the right disk with ", key_("↓"), " and press ", key_("enter"), "."],
+  ["press ", key_("tab"), " until ", el("b", {}, "[ Done ]"), " lights up. that is 5 times from the top, or 4 after you changed the disk. then press ", key_("enter"), ". leave everything else as it is."]]
+const SURE = [
+  ["a summary shows up, and ", el("b", {}, "[ Done ]"), " is already lit. press ", key_("enter"), "."],
+  ["it asks if you are sure, with ", el("b", {}, "[ No ]"), " lit:", screen(`Confirm destructive action
+
+Are you sure you want to continue?
+
+                 [ No       ]
+                 [ Continue ]`)],
+  ["\"continue\" erases the disk you picked. nothing was changed before this. press ", key_("↓"), " once, then ", key_("enter"), "."]]
+
+const views = {
+  answers() {
+    const d = start.defaults, list = start.wifi, chosen = d.AGENTS.split(" ")
+    const other = field("ssid", "wifi name", { value: list.includes(d.WIFI_SSID) ? "" : d.WIFI_SSID })
+    const wifi = el("select", { name: "wifi", onchange: () => sync() }, list.map(n => el("option", { value: "=" + n }, n)),
+      el("option", { value: "other" }, "another network"), el("option", { value: "cable" }, "no wifi, i use a cable"))
+    wifi.value = d.WIFI_SSID && list.includes(d.WIFI_SSID) ? "=" + d.WIFI_SSID : d.WIFI_SSID || !list.length ? "other" : "=" + list[0]
+    const pass = field("wifipw", "wifi password", { type: "password" })
+    const hidden = el("label.check", {}, el("input", { type: "checkbox", name: "hidden", checked: d.WIFI_HIDDEN === "yes" }), "this network is hidden")
+    const open = el("label.check", {}, el("input", { type: "checkbox", name: "open" }), "this network has no password")
+    const sync = () => { open.hidden = wifi.value === "cable"; other.hidden = hidden.hidden = wifi.value !== "other"; pass.hidden = wifi.value === "cable" }
+    sync()
+    const show = el("label.check", {}, el("input", { type: "checkbox", onchange: e =>
+      form.querySelectorAll("[name=wifipw],[name=laptop],[name^=token-]").forEach(i => i.type = e.target.checked ? "text" : "password") }), "show the passwords and tokens")
+    const tokens = Object.entries({ claude: "claude token, from \"claude setup-token\"", codex: "codex: openai api key or codex access token" })
+      .map(([id, label]) => field("token-" + id, label, { type: "password" }))
+    const syncAgents = () => tokens.forEach(t => t.hidden = !form.querySelector(`[value=${t.querySelector("input").name.slice(6)}]`).checked)
+    const form = el("form", { onsubmit: e => e.preventDefault() },
+      el("section", {}, head("what should run on it?"), Object.entries(AGENTS).map(([id, [name, note]]) =>
+        el("label.check", {}, el("input", { type: "checkbox", name: "agent", value: id, checked: chosen.includes(id), onchange: () => syncAgents() }), el("div", {}, name, el("div.soft", {}, note)))),
+        el("details", {}, el("summary.soft", {}, "have a token? the laptop signs in by itself"),
+          el("p.soft", {}, "without one you sign in here at the end, with a link. with a claude token, the claude app on your phone can't reach the laptop. that needs the link."),
+          tokens, el("p.soft", {}, "it is on the stick in plain text until you erase the stick."))),
+      el("section", {}, head("wifi for the laptop"), el("label", {}, el("span", {}, "network"), wifi), other, hidden, pass, open),
+      el("section", {}, head("the laptop"),
+        el("label", {}, el("span", {}, "brand"), el("select", { name: "brand" }, start.keys.map(([b]) => el("option", {}, b)), el("option", {}, "other"))),
+        field("laptop", "make up a password for it, 8 or more characters", { type: "password", autocomplete: "new-password" }), show,
+        el("details", {}, el("summary.soft", {}, "more settings. you can leave these"),
+          field("BOX_NAME", "name of the laptop", { value: d.BOX_NAME }), field("BOX_USER", "your username on it", { value: d.BOX_USER }),
+          field("KEYBOARD", "keyboard, like us or de", { value: d.KEYBOARD }), field("TIMEZONE", "time zone", { value: d.TIMEZONE }))),
+      el("section", {}, el("label.check", {}, el("input", { type: "checkbox", name: "backup" }),
+          "everything i need from the old laptop and the usb stick is saved somewhere else. both get erased."),
+        el("label.check", {}, el("input", { type: "checkbox", name: "battery" }), "the laptop's battery is not swollen or damaged.")),
+      button("start", async () => {
+        const f = form.elements, on = n => form.querySelector(`[name=${n}]`).checked
+        const agents = [...form.querySelectorAll("[name=agent]:checked")].map(i => i.value)
+        if (!agents.length) throw Error("pick at least one agent")
+        if (wifi.value === "other" && !f.ssid.value) throw Error("type the wifi name")
+        if (!on("backup") || !on("battery")) throw Error("check both boxes first. if the battery is swollen, don't use this laptop.")
+        const ssid = wifi.value === "cable" ? "" : wifi.value === "other" ? f.ssid.value : wifi.value.slice(1)
+        const answers = { ...d, AGENTS: agents.join(" "), WIFI_SSID: ssid, WIFI_HIDDEN: wifi.value === "other" && on("hidden") ? "yes" : "no", LAPTOP_MODEL: f.brand.value }
+        for (const k of ["BOX_NAME", "BOX_USER", "KEYBOARD", "TIMEZONE"]) answers[k] = f[k].value.trim()
+        await call("start", { answers, open: on("open"), wifi: f.wifipw.value, laptop: f.laptop.value,
+          tokens: Object.fromEntries(agents.map(a => [a, f["token-" + a]?.value || ""])) })
+        start.defaults = answers
+      }, "wide"))
+    syncAgents()
+    return [el("h1", {}, "turn your old laptop into a mac mini"),
+      el("p.soft", {}, "you do almost everything here. on the laptop you only start it from a usb stick and pick the disk, and this page shows every key you press. what you type stays on this computer, the stick and the laptop."), form]
+  },
+
+  stick() {
+    const { prep, flash } = state, busy = flash.status === "running"
+    const typed = typeName()
+    const drive = drives.find(d => d.id === picked)
+    return [el("h1", {}, "make the usb stick"), el("p.soft", {}, "you need a usb stick of 4 GB or more. everything on it gets erased."),
+      el("section", {}, head("ubuntu", prep.status === "done" ? pill("ready", "on") : prep.status === "failed" ? "" : pill("working", "busy")), prep.status === "done" ? el("p.soft", {}, "downloaded and checked")
+        : prep.status === "failed" ? [el("p.bad", {}, prep.error), button("try again", () => call("prepare", {}))] : bar(prep.label, prep.percent)),
+      busy ? el("section", {}, head("writing the stick"), bar(flash.label, flash.percent), el("p.soft", {}, "don't pull the stick."))
+        : el("section", {}, head("pick the stick"), el("p.bad", {}, flash.error),
+          pickDrive(typed),
+          el("div.row", {}, drive ? button("erase it and make the stick", async () => {
+              if (prep.status !== "done") throw Error("ubuntu is not ready yet. wait for the bar above.")
+              await call("flash", { typed: typed.querySelector("input").value, line: drive.line })
+            }, "danger") : "", button("look again", look, "quiet"), button("back", () => call("back", {}), "quiet")),
+          drives.some(d => !d.ok) ? el("details", {}, el("summary.soft", {}, "drives that can't be used"),
+            drives.filter(d => !d.ok).map(d => el("p.soft", {}, `${d.model || d.id}, ${d.size}: ${d.why}`))) : ""),
+      state.have_passwords ? "" : el("p.bad", {}, "the passwords are gone because the wizard was closed. press \"back\" and type them again.")]
+  },
+
+  laptop() {
+    const brand = state.answers.LAPTOP_MODEL, k = (start.keys.find(([b]) => b === brand) || [])[1]
+    const address = field("address", "address on the laptop's screen", { placeholder: "192.168.1.20" })
+    const [first, next] = (k || "").split(", then ")
+    const keys = k ? kbds(first) : ["the boot menu key, often ", kbds("f12, f9 or esc")]
+    return [el("h1", {}, "now the laptop"), el("p", {}, "the stick is ready. do this on the laptop, with this page next to you. you press something on four screens, and the laptop does the rest."),
+      todo("1. start it from the stick", [
+        "plug the charger and the usb stick into the laptop. turn it off completely.",
+        ["turn it on and right away tap ", keys, " again and again, about twice a second", next ? [", until a menu shows up. then press ", kbds(next)] : "", "."],
+        ["a list of drives shows up. go to the usb stick with ", key_("↓"), " and press ", key_("enter"), ". it may be called \"usb\" or like the brand of the stick."],
+        ["a black menu says \"try or install ubuntu server\". ", nothing, " it goes on in 3 seconds."],
+        ["lots of text runs by, for up to 5 minutes. ", nothing]]),
+      todo("2. pick the disk", DISK),
+      todo("3. say yes", SURE),
+      todo("4. wait. the laptop does the rest", [
+        ["it installs for 5 to 20 minutes and restarts by itself. ", nothing],
+        ["if a menu with \"ubuntu\" shows up after that, ", nothing, " it goes on in 5 seconds."],
+        "a progress bar shows up on the laptop. now pull the stick, or a later restart may open the installer again. you don't have to log in there. this page goes on by itself."]),
+      el("section", {}, bar(`looking for ${state.answers.BOX_NAME}. this page goes on by itself`, null), el("p.bad", {}, state.box.error),
+        start.mac ? el("p.soft", {}, "if your mac asks whether the terminal may find devices on your local network, press \"allow\".") : "",
+        el("details", {}, el("summary.soft", {}, "the laptop shows its name and address, but nothing happens here"),
+          el("p.soft", {}, "some office and guest wifis hide devices from each other. type the address from the laptop's screen:"),
+          address, button("connect", () => call("find", { address: address.querySelector("input").value })))),
+      el("section", {}, head("something else on the screen?"),
+        help("the old system starts", "the key came too late. shut it down, don't restart it, and start tapping before you see anything. in windows, hold shift while you click \"shut down\"."),
+        help("the stick is not in the list", "try another usb port on the laptop itself. if it still isn't there, turn on \"usb boot\" and turn off \"fast boot\" in the bios."),
+        help("it asks about the network", "wait two minutes. if nothing changes, pick \"continue without network\". the laptop connects after the install."),
+        help("there is no disk to pick", "in the bios, change the storage mode from \"raid\" or \"intel rst\" to \"ahci\"."),
+        help("the installer starts again after the install", "pull the stick, then hold the power button until the laptop is off and turn it on again."),
+        help("i typed a wrong password on the first page", "start over, type it again and make the stick again. only do this while the laptop is not installed yet."),
+        el("p", {}), button("start over", () => call("back", {}), "quiet"))]
+  },
+
+  setup() {
+    return [el("h1", {}, "the laptop sets itself up"), el("p", {}, "nothing to do for you. it takes about 5 to 15 minutes."),
+      el("section", {}, bar(state.box.step || "starting", state.box.percent), el("p.bad", {}, state.box.error))]
+  },
+
+  signin() {
+    const t = state.tailscale, agents = state.answers.AGENTS.split(" "), logins = state.logins, up = state.update
+    const all = agents.every(a => logins[a]?.status === "done")
+    const pw = field("update-pw", "the laptop's password, the one you made up", { type: "password" })
+    return [el("h1", {}, all ? "your laptop is always on now" : "last part: sign in"),
+      el("p", {}, all ? "keep it on its charger." : "you sign in here, in this browser. the laptop gets the login directly."),
+      ["needed", "running"].includes(up.status) ? el("section", {}, head("update the laptop", pill(up.status === "running" ? "working" : "ready", "busy")),
+        up.status === "running" ? bar(up.label, null) : [el("p.soft", {}, "this computer has a newer oldtop than the laptop. nothing gets reinstalled, and your sign-ins stay."), el("p.bad", {}, up.error), pw,
+          button("update", () => call("update", { password: pw.querySelector("input").value }))]) : "",
+      agents.map(a => signin(a, logins[a] || { status: "off" })),
+      el("section", {}, head("tailscale", t.status === "done" ? pill("connected", "on") : pill(t.status === "skipped" ? "skipped" : t.status === "running" ? "waiting for you" : "optional", t.status === "running" ? "busy" : "")),
+        t.status === "done" ? [el("p", {}, `connected. address: ${t.address}`),
+          el("p.soft", {}, `one thing to do on their page: find ${state.answers.BOX_NAME}, click the three dots next to it, then "disable key expiry". without that it drops off after some months.`)]
+          : t.status === "skipped" ? el("p", {}, "skipped") : el("p.soft", {}, "lets you reach the laptop over ssh from anywhere, and keeps its address the same. the claude app works without it."),
+        el("p.bad", {}, t.error),
+        t.status === "done" ? el("div.row", {}, link("https://login.tailscale.com/admin/machines", "open their page"),
+            t.only ? pill("closed to the home network", "on") : button("close ssh to the home network", () => call("lockdown", {}), "quiet"))
+          : t.status === "running" ? (t.url ? link(t.url, "sign in to tailscale") : bar("asking for a link", null))
+          : el("div.row", {}, button("connect", () => call("tailscale", {})), t.status === "skipped" ? "" : button("skip", () => call("tailscale", { skip: true }), "quiet"))),
+      all ? el("section", {}, head("try it out"),
+        trial("lid", "the lid", "close it when this page says so. it has to stay awake."),
+        trial("restart", "a restart", "like after a power cut. it has to come back by itself, with claude running.")) : "",
+      el("section", {}, head("check everything", state.doctor.status === "done" ? state.doctor.ok ? pill("all good", "on") : pill("not yet") : ""), state.doctor.status === "running" ? bar("checking", null)
+        : [state.doctor.text ? el("pre", {}, state.doctor.text) : "", button("run the check", () => call("doctor", {}), "quiet")]),
+      wipeStick()]
+  },
+}
+
+function trial(id, name, text) {
+  const s = state[id]
+  return el("div.trial", {}, el("div.between", {}, el("b", {}, name), s.status === "done" ? pill("works", "on") : s.status === "failed" ? pill("not yet") : ""),
+    s.status === "running" ? bar(s.label, null) : [el("p.soft", {}, text), el("p.bad", {}, s.error), button(s.status === "idle" ? "test " + name : "test it again", () => call("try", { what: id }), "quiet")])
+}
+const typeName = () => field("typed", `to erase it, type its name: ${picked}`)
+const pickDrive = typed => [drives.filter(d => d.ok).map(d => el("label.check", {}, el("input", { type: "radio", name: "drive", checked: d.id === picked, onchange: () => { picked = d.id; draw(true) } }),
+    el("div", {}, d.model, el("div.soft", {}, `${d.size}, ${d.id}`)))),
+  drives.some(d => d.ok) ? "" : el("p", {}, "no usb stick found yet. plug one in."), picked ? typed : ""]
+
+function wipeStick() {
+  const w = state.wipe, typed = typeName(), drive = drives.find(d => d.id === picked)
+  return el("section", {}, head("erase the usb stick", w.status === "done" ? pill("erased", "on") : ""),
+    w.status === "running" ? bar(w.label, w.percent) : w.status === "done" ? el("p.soft", {}, "your wifi password and tokens are off the stick. you can use it for something else.")
+    : [el("p.soft", {}, "it still has your wifi password, and any token you pasted."), el("p.bad", {}, w.error), pickDrive(typed),
+      drive ? button("erase it", () => call("wipe", { typed: typed.querySelector("input").value, line: drive.line }), "danger") : ""])
+}
+
+function signin(a, l) {
+  const code = field("code-" + a, "paste the code from the sign-in page", { type: "password" })
+  // pasting is enough, nobody has to press "finish"
+  const finish = () => call("code", { agent: a, code: code.querySelector("input").value })
+  code.querySelector("input").onpaste = () => setTimeout(() => finish().then(tick, () => {}))
+  const phone = el("label.check", {}, el("input", { type: "checkbox", name: "phone-" + a, checked: true }),
+    el("div", {}, "use it from my phone", el("div.soft", {}, "claude may then read, change and run files in its own folder on the laptop. anyone signed in to your claude account can use it.")))
+  const again = text => [a === "claude" ? phone : "", button(text, () => call("login", { agent: a, phone: a === "claude" && phone.querySelector("input").checked }))]
+  const body = {
+    off: () => again("sign in"),
+    starting: () => bar("asking for a link", null),
+    waiting: () => a === "codex"
+      ? [el("p", {}, "open the page, sign in and type this code. device code login has to be on in chatgpt's security settings."), el("div.code", {}, l.code), link(l.url, "open the sign-in page")]
+      : [el("p", {}, "open the page, press \"authorize\", copy the code it shows and paste it here."), el("p", {}, link(l.url, "1. open the sign-in page")), code, button("2. finish", finish)],
+    checking: () => bar("signing in", null),
+    failed: () => again("try again"),
+    done: () => [a !== "claude" ? codexPhone(l) : l.by === "token" ? claudeToken() : claudePhone(l)],
+  }[l.status]
+  return el("section", {}, head(AGENTS[a]?.[0] || a, l.status === "done" ? pill("signed in", "on") : pill(l.status === "off" ? "not signed in" : l.status, l.status === "waiting" || l.status === "checking" ? "busy" : "")), el("p.bad", {}, l.error || ""), body ? body() : again("sign in"))
+}
+const claudeToken = () => [el("p", {}, "the laptop signed in with your token. to open claude, run this in a terminal in the oldtop folder:"), el("pre", {}, "ssh -t -F out/ssh_config oldtop sudo oldtop attach claude"),
+  el("p.soft", {}, "the claude app on your phone can't use a token. sign in with a link to turn that on. it replaces the token."), button("sign in for the phone", () => call("login", { agent: "claude", phone: true }), "quiet")]
+const claudePhone = l => l.phone === "on" ? [el("p", {}, `ready. open the claude app on your phone, tap code, pick ${state.answers.BOX_NAME} and ask: what machine are you on?`), link(l.link, "or open it here")]
+  : l.phone === "working" ? bar("turning on phone access", null)
+  : [el("p", {}, "allow claude to work in its own folder on the laptop, and to be used from your phone? anyone signed in to your claude account can then use it."), button("allow", () => call("phone", { agent: "claude" }))]
+const codexPhone = l => l.phone === "working" ? bar("asking for a code", null)
+  : [l.pairing ? el("pre", {}, l.pairing) : el("p.soft", {}, "phone access for codex on linux is experimental and may not work."), button("get a pairing code", () => call("phone", { agent: "codex" }), "quiet")]
+
+async function look() { drives = (await call("drives", {})).drives; if (!drives.some(d => d.ok && d.id === picked)) picked = ""; draw(true) }
+
+function draw(force) {
+  // leave the page alone while nothing changed, so typing is not interrupted
+  const now = state.phase === "answers" ? "answers" : JSON.stringify(state)
+  if (now === shown && !force) return
+  const kept = {}, open = [...document.querySelectorAll("details")].map(d => d.open), phase = $("#view").dataset.phase
+  document.querySelectorAll("#view input:not([type=checkbox]):not([type=radio])").forEach(i => kept[i.name] = i.value)
+  const focus = document.activeElement?.name
+  shown = now
+  const at = PHASES.indexOf(state.phase)
+  $("#steps").replaceChildren(...NAMES.map((n, i) => el(i < at ? "li.done" : i === at ? "li.now" : "li", i === at ? { "aria-current": "step" } : {}, n)))
+  $("#view").replaceChildren(...views[state.phase]().flat(9).filter(Boolean))
+  const name = state.answers.BOX_NAME
+  $("#pill").replaceChildren(at < 2 ? "" : at === 2 ? pill("waiting for " + name, "busy") : at === 3 ? pill(name + " is setting up", "busy") : pill(name + " connected", "on"))
+  if (phase === state.phase) {
+    document.querySelectorAll("#view input").forEach(i => { if (i.name in kept) i.value = kept[i.name] })
+    document.querySelectorAll("details").forEach((d, i) => d.open = open[i] || false)
+    if (focus) document.getElementsByName(focus)[0]?.focus()
+  } else scrollTo(0, 0)
+  $("#view").dataset.phase = state.phase
+}
+let looked = 0
+async function tick() {
+  state = await call("state")
+  if ((state.phase === "stick" && state.flash.status !== "running" || state.phase === "signin" && !["running", "done"].includes(state.wipe.status)) && Date.now() - looked > 4000) {
+    looked = Date.now()
+    const before = JSON.stringify(drives)
+    drives = (await call("drives", {})).drives
+    if (JSON.stringify(drives) !== before) { if (!drives.some(d => d.ok && d.id === picked)) picked = ""; shown = "" }
+  }
+  draw()
+}
+async function loop() {
+  try { await tick(); $("#gone")?.remove() }
+  catch (e) { if (!$("#gone")) $("main").prepend(el("p.bad", { id: "gone" }, e instanceof TypeError ? "the wizard for this page was closed. open it again (./setup, or double-click setup.command). it goes on where you stopped, on a new page. you can close this one." : e.message)) }
+  setTimeout(loop, 1000)
+}
+call("start").then(s => { start = s; loop() }, e => $("#view").append(el("p.bad", {}, e.message)))
+</script>
+</html>

@@ -1,0 +1,7 @@
+#!/bin/sh
+# one internal disk the computer runs from, and one usb stick
+case "$*" in
+  "-nrso NAME,TYPE "*) echo "sda1 part"; echo "sda disk" ;;
+  *"-P -o NAME"*) echo 'NAME="sda" SIZE="500000000000" RM="0" TRAN="sata" TYPE="disk" RO="0" MODEL="Big Disk"'
+    [ -f "$FAKE/no-stick" ] || echo 'NAME="sdz" SIZE="4000000000" RM="1" TRAN="usb" TYPE="disk" RO="0" MODEL="Test Stick"' ;;
+esac

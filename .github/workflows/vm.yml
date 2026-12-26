@@ -1,0 +1,21 @@
+name: vm
+# a real install from the usb image, in a virtual laptop. about half an hour, so only when the installer part changed
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [scripts/lib/image.sh, scripts/lib/user-data.yaml, scripts/box/installer-*.sh, scripts/box/grub.cfg, tests/vm/**, .github/workflows/vm.yml]
+concurrency: {group: "vm-${{ github.ref }}", cancel-in-progress: false}
+permissions: {contents: read}
+jobs:
+  vm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          sudo apt-get update -q
+          sudo apt-get install -qy qemu-system-x86 ovmf xorriso mtools dosfstools fdisk python3-pyte >/dev/null
+          sudo chmod 666 /dev/kvm
+          df -h . ; free -m
+      - run: PATH=/usr/bin:$PATH bash tests/vm/run.sh online

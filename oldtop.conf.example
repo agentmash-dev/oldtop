@@ -1,0 +1,19 @@
+# copy to out/oldtop.conf and fill in. out/ is never committed.
+# no passwords here. flash.sh asks the person for those.
+
+# name of the box on the network: a-z, 0-9 and -
+BOX_NAME=oldtop
+# the person's login on the box: a-z, 0-9, - and _
+BOX_USER=
+# wifi network name. leave empty for a network cable
+WIFI_SSID=
+# yes if the network does not show up in lists
+WIFI_HIDDEN=no
+# agents to run, separated by spaces: claude codex
+AGENTS=claude
+# like Europe/Berlin
+TIMEZONE=Etc/UTC
+# keyboard on the laptop: us, de, fr, gb ...
+KEYBOARD=us
+# only used for notes and the "works on" table
+LAPTOP_MODEL=

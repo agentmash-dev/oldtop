@@ -1,0 +1,3 @@
+#!/bin/sh
+# the person's own tailscale. it knows the pretend laptop only if the test says so
+[ -f "$FAKE/tailnet" ] && [ "$1" = status ] && cat "$FAKE/tailnet"
