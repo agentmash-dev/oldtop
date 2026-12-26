@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC1091
 # the 80% charge limit, with pretend batteries
 . "$(dirname "$0")/lib.sh"
 export SYS_POWER=$T/power
