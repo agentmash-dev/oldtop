@@ -17,7 +17,7 @@ oldtop is a product of [mashlabs.si](https://mashlabs.si). it turns an old lapto
 on your mac or linux computer:
 
 ```
-git clone https://github.com/dauletbekalim/oldtop
+git clone https://github.com/mashlabs-si/oldtop
 cd oldtop
 ./setup
 ```
@@ -33,7 +33,7 @@ the page is served by your own computer, only to your own computer. passwords ar
 open claude code, codex or another coding agent and paste this:
 
 ```
-clone the oldtop repo from https://github.com/dauletbekalim/oldtop, read AGENTS.md, and set up my old laptop with it. go one step at a time and tell me when you need me.
+clone the oldtop repo from https://github.com/mashlabs-si/oldtop, read AGENTS.md, and set up my old laptop with it. go one step at a time and tell me when you need me.
 ```
 
 ## what you need
